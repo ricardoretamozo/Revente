@@ -83,6 +83,17 @@ public class AuthService {
                 .build();
     }
 
+    /** Issues a fresh token for a user whose current token is still valid. */
+    public AuthResponseDTO refresh(String userId) {
+        UserEntity user = userRepository.findById(java.util.UUID.fromString(userId))
+                .orElseThrow(() -> new com.revente.backend.infrastructure.exception.custom.EntityNotFoundException(
+                        "Usuario no encontrado"));
+        return AuthResponseDTO.builder()
+                .token(jwtService.generateToken(user))
+                .user(AuthResponseDTO.UserSummary.fromEntity(user))
+                .build();
+    }
+
     private String verifyOtpAndGetIdToken(String phone, String otpCode) {
         String sessionInfo = otpSessionManager.getSession(phone);
         if (sessionInfo == null) {
@@ -90,7 +101,13 @@ public class AuthService {
                     "No hay sesión de OTP activa para este número. Solicite un nuevo código.");
         }
 
-        String idToken = googleIdentityService.verifyOtp(sessionInfo, otpCode);
+        String idToken;
+        try {
+            idToken = googleIdentityService.verifyOtp(sessionInfo, otpCode);
+        } catch (FirebaseAuthenticationException e) {
+            otpSessionManager.registerFailedAttempt(phone);
+            throw e;
+        }
         otpSessionManager.removeSession(phone); // Clear session after use
         return idToken;
     }

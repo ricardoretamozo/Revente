@@ -39,6 +39,14 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success(null, "Código OTP enviado exitosamente"));
     }
 
+    /** Requires a valid (not yet expired) token; returns a new one with a fresh expiration. */
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<AuthResponseDTO>> refresh() {
+        String userId = (String) org.springframework.security.core.context.SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        return ResponseEntity.ok(ApiResponse.success(authService.refresh(userId), "Token renovado"));
+    }
+
     @PostMapping("/login-with-phone")
     public ResponseEntity<ApiResponse<AuthResponseDTO>> loginWithPhone(@Valid @RequestBody LoginRequestDTO request) {
         AuthResponseDTO response = authService.loginWithPhone(request);

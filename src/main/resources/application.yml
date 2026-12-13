@@ -27,6 +27,14 @@ firebase:
   otp:
     mock-mode: true
 
+app:
+  cors:
+    # Frontend origins allowed to call the API (comma-separated)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:4200}
+  otp:
+    ttl-minutes: 5
+    max-attempts: 5
+
 jwt:
   secret: ${JWT_SECRET}
   expiration: 86400000 # 24 hours

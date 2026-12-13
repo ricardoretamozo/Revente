@@ -2,6 +2,7 @@ package com.revente.backend.application.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +23,13 @@ import lombok.RequiredArgsConstructor;
 public class UserController {
 
     private final UserService userService;
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<AuthResponseDTO.UserSummary>> me() {
+        String userId = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return ResponseEntity.ok(ApiResponse.success(
+                AuthResponseDTO.UserSummary.fromEntity(userService.getById(userId)), "Usuario actual"));
+    }
 
     @PatchMapping("/profile")
     public ResponseEntity<ApiResponse<AuthResponseDTO.UserSummary>> updateProfile(
