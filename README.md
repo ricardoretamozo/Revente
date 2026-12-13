@@ -69,8 +69,11 @@ Copia `.env.example` a `.env`:
 ## 🚀 Levantar en local
 
 ```bash
+echo "JWT_SECRET=$(openssl rand -base64 48)" > .env   # solo la primera vez
 docker compose up --build -d
 ```
+
+Abre `http://localhost:8080/swagger-ui.html` y entra con cualquier correo y el código `123456` (perfil `demo`). Para apagarlo: `docker compose down`.
 
 Levanta PostgreSQL (puerto `5432`) y el backend (puerto `8080`). Flyway crea las tablas e inserta datos de prueba. Para empezar de cero: `docker compose down -v`.
 
