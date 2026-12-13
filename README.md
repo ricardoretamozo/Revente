@@ -12,7 +12,9 @@ DB_PASSWORD=demo JWT_SECRET=$(openssl rand -base64 48) \
   docker compose -f docker-compose.demo.yml up --build
 ```
 
-Abre **Swagger UI** en `http://localhost:8080/swagger-ui.html` (si expones el puerto) y sigue el flujo:
+**Demo en vivo:** https://revente.richidev.cloud (redirige a Swagger UI).
+
+En local, abre **Swagger UI** en `http://localhost:8080/swagger-ui.html` (si expones el puerto) y sigue el flujo:
 
 1. `POST /api/v1/auth/send-otp` con `{"phone": "+51999888777"}`.
 2. `POST /api/v1/auth/login-with-phone` con el código **`123456`** (OTP simulado).

@@ -67,4 +67,17 @@ class JwtServiceTest {
 
         assertThatThrownBy(() -> jwtService.extractUsername(token)).isInstanceOf(SignatureException.class);
     }
+
+    @Test
+    void weakSecret_failsFastAtStartup() {
+        JwtService weak = newService(Base64.getEncoder().encodeToString("short".getBytes()), 60_000);
+
+        assertThatThrownBy(weak::validateSecret).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("32 bytes");
+    }
+
+    @Test
+    void strongSecret_passesValidation() {
+        jwtService.validateSecret();
+    }
 }

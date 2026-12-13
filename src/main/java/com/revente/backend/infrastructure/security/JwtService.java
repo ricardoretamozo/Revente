@@ -26,6 +26,21 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long expirationTime;
 
+    /** Fail fast at startup instead of on the first login when the secret is too weak. */
+    @jakarta.annotation.PostConstruct
+    void validateSecret() {
+        byte[] keyBytes;
+        try {
+            keyBytes = Decoders.BASE64.decode(secretKey);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("JWT_SECRET must be Base64 encoded (e.g. openssl rand -base64 48)", e);
+        }
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("JWT_SECRET must decode to at least 32 bytes (256 bits); got "
+                    + keyBytes.length + ". Generate one with: openssl rand -base64 48");
+        }
+    }
+
     public String generateToken(UserEntity user) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("phone", user.getPhone());

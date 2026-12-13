@@ -49,6 +49,14 @@ class ApiFlowIntegrationTest {
     }
 
     @Test
+    void rootRedirectsToSwagger() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .redirectedUrl("/swagger-ui.html"));
+    }
+
+    @Test
     void protectedEndpoints_requireToken() throws Exception {
         mockMvc.perform(get("/api/v1/events")).andExpect(status().isForbidden());
     }
