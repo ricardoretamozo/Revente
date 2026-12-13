@@ -18,7 +18,8 @@ jobs:
           cache: maven
 
       - name: Build and test (unit + integration with Testcontainers)
-        run: ./mvnw -B verify
+        # The runner ships Maven; avoids downloading the wrapper distribution each run
+        run: mvn -B verify
 
       - name: Publish test report
         if: always()
