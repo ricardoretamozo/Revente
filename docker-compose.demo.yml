@@ -1,5 +1,5 @@
-# Public demo (Swagger UI) without Firebase credentials.
-# OTP runs in mock mode: any phone, code 123456.
+# Public demo (Swagger UI): no email or Google credentials needed.
+# Login code is always 123456 (no emails sent).
 services:
   postgres:
     image: postgres:16-alpine
@@ -24,6 +24,7 @@ services:
       SPRING_DATASOURCE_USERNAME: revente_user
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET (Base64, 32+ bytes) is required}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:4200}
     volumes:
       # Uploaded ticket files survive redeploys

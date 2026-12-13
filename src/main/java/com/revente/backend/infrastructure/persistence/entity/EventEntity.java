@@ -47,6 +47,6 @@ public class EventEntity extends BaseEntity {
     }
 
     public enum EventStatus {
-        ACTIVE, PAST
+        ACTIVE, PAST, CANCELLED
     }
 }

@@ -24,9 +24,10 @@ public class OpenApiConfig {
                         .description("""
                                 Marketplace secundario de entradas.
 
-                                **Cómo probar:** `POST /api/v1/auth/send-otp` con un teléfono \
-                                (ej. `+51999888777`), luego `POST /api/v1/auth/login-with-phone` \
-                                con el código `123456`. Copia el `token` y pulsa **Authorize**.""")
+                                **Cómo probar:** `POST /api/v1/auth/email/send-code` con cualquier correo \
+                                y luego `POST /api/v1/auth/email/login` con el código `123456` (demo). \
+                                Copia el `token` y pulsa **Authorize**. El catálogo (`GET /api/v1/events`) es público. \
+                                Para probar como administrador entra con `admin@revente.com`.""")
                         .contact(new Contact().name("Ricardo Retamozo").url("https://richidev.cloud")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER))
                 .components(new Components().addSecuritySchemes(BEARER,

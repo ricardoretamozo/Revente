@@ -22,12 +22,6 @@ management:
       exposure:
         include: health
 
-firebase:
-  api-key: ${FIREBASE_API_KEY:}
-  otp:
-    # Real SMS by default; only dev and demo accept the fixed code 123456
-    mock-mode: false
-
 app:
   cors:
     # Frontend origins allowed to call the API (comma-separated)
@@ -35,6 +29,17 @@ app:
   otp:
     ttl-minutes: 5
     max-attempts: 5
+    # When set, every login code is this value and no email is sent (dev/demo only)
+    fixed-code: ""
+  email:
+    # Resend (https://resend.com) free tier; without a key, codes are only logged
+    resend-api-key: ${RESEND_API_KEY:}
+    from: ${EMAIL_FROM:Revente <onboarding@resend.dev>}
+  google:
+    # OAuth client ID of the frontend; required for "Sign in with Google"
+    client-id: ${GOOGLE_CLIENT_ID:}
+  # Emails that get the ADMIN role when they log in (comma-separated)
+  admin-emails: ${ADMIN_EMAILS:admin@revente.com}
 
 jwt:
   secret: ${JWT_SECRET}
@@ -56,9 +61,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
-firebase:
+app:
   otp:
-    mock-mode: true
+    fixed-code: "123456"
 
 ---
 spring:
@@ -75,7 +80,7 @@ spring:
     show-sql: false
 
 ---
-# Public demo: no Firebase credentials, OTP mock (code 123456), Swagger UI enabled.
+# Public demo: login code is always 123456 (no emails sent), Swagger UI enabled.
 spring:
   config:
     activate:
@@ -88,6 +93,6 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
-firebase:
+app:
   otp:
-    mock-mode: true
+    fixed-code: "123456"

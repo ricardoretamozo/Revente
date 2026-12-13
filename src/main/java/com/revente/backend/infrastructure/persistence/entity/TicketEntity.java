@@ -64,6 +64,6 @@ public class TicketEntity extends BaseEntity {
     private Long version;
 
     public enum TicketStatus {
-        AVAILABLE, PENDING_PAYMENT, SOLD, VALIDATED
+        AVAILABLE, PAUSED, WITHDRAWN, PENDING_PAYMENT, SOLD, VALIDATED
     }
 }
