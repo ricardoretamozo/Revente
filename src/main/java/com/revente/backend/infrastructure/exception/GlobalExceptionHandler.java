@@ -20,6 +20,8 @@ import com.revente.backend.infrastructure.exception.custom.UserAlreadyExistsExce
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidationExceptions(MethodArgumentNotValidException ex) {
         List<String> details = ex.getBindingResult().getAllErrors().stream()
@@ -91,10 +93,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneralException(Exception ex) {
+        // Log the details server-side; never leak internal messages to API clients
+        log.error("Unhandled exception", ex);
         ApiError apiError = new ApiError(
                 "INTERNAL_SERVER_ERROR",
                 "Ha ocurrido un error inesperado",
-                List.of(ex.getMessage()),
+                List.of(),
                 LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(apiError);
     }

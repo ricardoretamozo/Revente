@@ -1,6 +1,36 @@
 # Revente Backend API 🎟️
 
+[![CI](https://github.com/ricardoretamozo/Revente/actions/workflows/ci.yml/badge.svg)](https://github.com/ricardoretamozo/Revente/actions/workflows/ci.yml)
+![Java 17](https://img.shields.io/badge/Java-17-orange) ![Spring Boot 3.2](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+
 Bienvenido al backend de **Revente**, el marketplace secundario de entradas seguro y confiable. Este proyecto está construido con **Java 17 (Spring Boot)** y **PostgreSQL**, utilizando **Docker** para un despliegue sencillo.
+
+## ⚡ Probar en 1 minuto (modo demo, sin Firebase)
+
+```bash
+DB_PASSWORD=demo JWT_SECRET=$(openssl rand -base64 48) \
+  docker compose -f docker-compose.demo.yml up --build
+```
+
+**Demo en vivo:** https://revente.richidev.cloud (redirige a Swagger UI).
+
+En local, abre **Swagger UI** en `http://localhost:8080/swagger-ui.html` (si expones el puerto) y sigue el flujo:
+
+1. `POST /api/v1/auth/send-otp` con `{"phone": "+51999888777"}`.
+2. `POST /api/v1/auth/login-with-phone` con el código **`123456`** (OTP simulado).
+3. Copia el `token`, pulsa **Authorize** y prueba `GET /api/v1/events`, `PATCH /api/v1/users/profile` o `POST /api/v1/tickets`.
+
+El perfil `demo` no necesita credenciales de Firebase: Firebase solo se inicializa si existe `firebase-adminsdk.json`.
+
+## 🧪 Tests y CI
+
+```bash
+./mvnw verify
+```
+
+* **Unitarios** (JUnit 5 + Mockito): `AuthService`, `TicketService`, `UserService`, `EventService`, `JwtService` y el OTP simulado.
+* **Integración** (Testcontainers + PostgreSQL 16): levanta la app completa, aplica las migraciones Flyway y recorre el flujo OTP → JWT → eventos → perfil. Se omite si no hay Docker.
+* **GitHub Actions** ejecuta todo en cada push y PR, y construye la imagen Docker.
 
 ## 📋 Requisitos Previos
 
@@ -49,6 +79,8 @@ docker-compose up -d --build
 ```
 
 ## 📚 Documentación de la API
+
+La documentación interactiva (OpenAPI 3) está en `/swagger-ui.html` y el JSON en `/v3/api-docs`.
 
 ### Autenticación
 *   `POST /api/v1/auth/check-status`: Verifica si un teléfono ya está registrado.
