@@ -6,8 +6,20 @@ spring:
   flyway:
     baseline-on-migrate: true
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    try-it-out-enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 firebase:
-  api-key: ${FIREBASE_API_KEY}
+  api-key: ${FIREBASE_API_KEY:}
   otp:
     mock-mode: true
 
@@ -45,3 +57,21 @@ spring:
     hibernate:
       ddl-auto: validate
     show-sql: false
+
+---
+# Public demo: no Firebase credentials, OTP mock (code 123456), Swagger UI enabled.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+firebase:
+  otp:
+    mock-mode: true
