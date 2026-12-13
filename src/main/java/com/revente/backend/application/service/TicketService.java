@@ -35,6 +35,9 @@ public class TicketService {
                 // 2. Validate Event
                 EventEntity event = eventRepository.findById(request.getEventId())
                                 .orElseThrow(() -> new EntityNotFoundException("Evento no encontrado"));
+                if (event.getStatus() != EventEntity.EventStatus.ACTIVE) {
+                        throw new IllegalArgumentException("El evento no está activo");
+                }
 
                 // 3. Store File
                 String filePath = null;
@@ -55,5 +58,57 @@ public class TicketService {
                 ticket.setSecureStoragePath(filePath);
 
                 return ticketRepository.save(ticket);
+        }
+
+        public org.springframework.data.domain.Page<TicketEntity> available(UUID eventId,
+                        org.springframework.data.domain.Pageable pageable) {
+                return ticketRepository.findByEvent_IdAndStatus(eventId, TicketEntity.TicketStatus.AVAILABLE, pageable);
+        }
+
+        public TicketEntity get(UUID id) {
+                return ticketRepository.findById(id)
+                                .orElseThrow(() -> new EntityNotFoundException("Ticket no encontrado"));
+        }
+
+        /** The seller's listings, newest first (withdrawn ones are hidden). */
+        public java.util.List<TicketEntity> mine(String userId) {
+                return ticketRepository.findBySeller_IdAndStatusNotOrderByCreatedAtDesc(UUID.fromString(userId),
+                                TicketEntity.TicketStatus.WITHDRAWN);
+        }
+
+        @Transactional
+        public TicketEntity update(String userId, UUID ticketId, com.revente.backend.application.dto.TicketUpdateRequest r) {
+                TicketEntity ticket = ownEditable(userId, ticketId);
+                if (r.listingPrice() != null) ticket.setListingPrice(r.listingPrice());
+                if (r.quantity() != null) ticket.setQuantity(r.quantity());
+                if (r.status() != null) {
+                        if (r.status() != TicketEntity.TicketStatus.AVAILABLE
+                                        && r.status() != TicketEntity.TicketStatus.PAUSED) {
+                                throw new IllegalArgumentException("Solo puedes cambiar el estado a AVAILABLE o PAUSED");
+                        }
+                        ticket.setStatus(r.status());
+                }
+                return ticketRepository.save(ticket);
+        }
+
+        @Transactional
+        public void withdraw(String userId, UUID ticketId) {
+                TicketEntity ticket = ownEditable(userId, ticketId);
+                ticket.setStatus(TicketEntity.TicketStatus.WITHDRAWN);
+                ticketRepository.save(ticket);
+        }
+
+        /** Only the seller can edit, and only while the listing is not in a sale. */
+        private TicketEntity ownEditable(String userId, UUID ticketId) {
+                TicketEntity ticket = get(ticketId);
+                if (!ticket.getSeller().getId().toString().equals(userId)) {
+                        throw new com.revente.backend.infrastructure.exception.custom.ForbiddenException(
+                                        "Solo el vendedor puede modificar esta publicación");
+                }
+                if (ticket.getStatus() != TicketEntity.TicketStatus.AVAILABLE
+                                && ticket.getStatus() != TicketEntity.TicketStatus.PAUSED) {
+                        throw new IllegalArgumentException("Esta publicación ya no se puede modificar");
+                }
+                return ticket;
         }
 }

@@ -11,6 +11,8 @@ import com.revente.backend.infrastructure.persistence.entity.UserEntity;
 @Repository
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
+    Optional<UserEntity> findByEmailIgnoreCase(String email);
+
     Optional<UserEntity> findByPhone(String phone);
 
     Optional<UserEntity> findByDni(String dni);

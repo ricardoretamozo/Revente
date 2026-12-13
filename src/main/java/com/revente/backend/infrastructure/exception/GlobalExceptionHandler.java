@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.revente.backend.common.ApiError;
 import com.revente.backend.infrastructure.exception.custom.EntityNotFoundException;
-import com.revente.backend.infrastructure.exception.custom.FirebaseAuthenticationException;
+import com.revente.backend.infrastructure.exception.custom.AuthenticationFailedException;
 import com.revente.backend.infrastructure.exception.custom.InsufficientStockException;
 import com.revente.backend.infrastructure.exception.custom.UserAlreadyExistsException;
 
@@ -61,14 +61,29 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
     }
 
-    @ExceptionHandler(FirebaseAuthenticationException.class)
-    public ResponseEntity<ApiError> handleFirebaseAuthentication(FirebaseAuthenticationException ex) {
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ResponseEntity<ApiError> handleAuthenticationFailed(AuthenticationFailedException ex) {
         ApiError apiError = new ApiError(
                 "AUTH_ERROR",
                 "La sesión ha expirado o el código es inválido",
                 List.of(ex.getMessage()),
                 LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(apiError);
+    }
+
+    @ExceptionHandler(com.revente.backend.infrastructure.exception.custom.ForbiddenException.class)
+    public ResponseEntity<ApiError> handleForbidden(
+            com.revente.backend.infrastructure.exception.custom.ForbiddenException ex) {
+        ApiError apiError = new ApiError("FORBIDDEN", ex.getMessage(), List.of(), LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(apiError);
+    }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleBadParameter(
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException ex) {
+        ApiError apiError = new ApiError("BAD_REQUEST", "Parámetro inválido: " + ex.getName(), List.of(),
+                LocalDateTime.now());
+        return ResponseEntity.badRequest().body(apiError);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)

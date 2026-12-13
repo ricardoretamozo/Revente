@@ -57,7 +57,7 @@ class TicketServiceTest {
     @Test
     void createListing_withValidData_savesAvailableTicket() {
         UserEntity seller = new UserEntity();
-        EventEntity event = new EventEntity();
+        EventEntity event = activeEvent();
         when(userRepository.findById(sellerId)).thenReturn(Optional.of(seller));
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
         when(ticketRepository.save(any(TicketEntity.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -77,7 +77,7 @@ class TicketServiceTest {
     void createListing_withFile_storesFileAndKeepsPath() {
         MockMultipartFile file = new MockMultipartFile("file", "ticket.pdf", "application/pdf", new byte[] { 1, 2, 3 });
         when(userRepository.findById(sellerId)).thenReturn(Optional.of(new UserEntity()));
-        when(eventRepository.findById(eventId)).thenReturn(Optional.of(new EventEntity()));
+        when(eventRepository.findById(eventId)).thenReturn(Optional.of(activeEvent()));
         when(fileStorageService.store(file, "tickets")).thenReturn("tickets/abc.pdf");
         when(ticketRepository.save(any(TicketEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -104,5 +104,67 @@ class TicketServiceTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Evento");
         verify(ticketRepository, never()).save(any());
+    }
+
+    private static EventEntity activeEvent() {
+        EventEntity e = new EventEntity();
+        e.setStatus(EventEntity.EventStatus.ACTIVE);
+        return e;
+    }
+
+    private TicketEntity listing(UUID sellerId, TicketEntity.TicketStatus status) {
+        UserEntity seller = new UserEntity();
+        seller.setId(sellerId);
+        TicketEntity t = new TicketEntity();
+        t.setId(UUID.randomUUID());
+        t.setSeller(seller);
+        t.setStatus(status);
+        t.setListingPrice(new BigDecimal("100"));
+        t.setQuantity(1);
+        when(ticketRepository.findById(t.getId())).thenReturn(Optional.of(t));
+        return t;
+    }
+
+    @Test
+    void createListing_forInactiveEvent_isRejected() {
+        EventEntity past = new EventEntity();
+        past.setStatus(EventEntity.EventStatus.PAST);
+        when(userRepository.findById(sellerId)).thenReturn(Optional.of(new UserEntity()));
+        when(eventRepository.findById(eventId)).thenReturn(Optional.of(past));
+
+        assertThatThrownBy(() -> ticketService.createListing(sellerId.toString(), request, null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void seller_canPauseAndChangePrice() {
+        TicketEntity t = listing(sellerId, TicketEntity.TicketStatus.AVAILABLE);
+        when(ticketRepository.save(t)).thenReturn(t);
+
+        ticketService.update(sellerId.toString(), t.getId(), new com.revente.backend.application.dto.TicketUpdateRequest(
+                new BigDecimal("80"), null, TicketEntity.TicketStatus.PAUSED));
+
+        assertThat(t.getStatus()).isEqualTo(TicketEntity.TicketStatus.PAUSED);
+        assertThat(t.getListingPrice()).isEqualByComparingTo("80");
+    }
+
+    @Test
+    void otherUser_cannotEditListing() {
+        TicketEntity t = listing(sellerId, TicketEntity.TicketStatus.AVAILABLE);
+
+        assertThatThrownBy(() -> ticketService.withdraw(UUID.randomUUID().toString(), t.getId()))
+                .isInstanceOf(com.revente.backend.infrastructure.exception.custom.ForbiddenException.class);
+    }
+
+    @Test
+    void soldListing_cannotBeEdited_andSellerCannotMarkSold() {
+        TicketEntity sold = listing(sellerId, TicketEntity.TicketStatus.SOLD);
+        assertThatThrownBy(() -> ticketService.withdraw(sellerId.toString(), sold.getId()))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        TicketEntity open = listing(sellerId, TicketEntity.TicketStatus.AVAILABLE);
+        assertThatThrownBy(() -> ticketService.update(sellerId.toString(), open.getId(),
+                new com.revente.backend.application.dto.TicketUpdateRequest(null, null, TicketEntity.TicketStatus.SOLD)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

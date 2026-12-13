@@ -43,6 +43,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/", "/actuator/health").permitAll()
+                // Browsing the catalog does not need an account
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/events/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/events/**").hasRole("ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/api/v1/events/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             // Missing or invalid token -> 401 with the same JSON shape as other API errors
@@ -52,6 +56,13 @@ public class SecurityConfig {
                 response.setCharacterEncoding("UTF-8");
                 response.getWriter().write(
                         "{\"codigo\":\"UNAUTHORIZED\",\"mensaje\":\"Token ausente, inválido o expirado\",\"detalles\":[]}");
+            })
+            .accessDeniedHandler((request, response, e) -> {
+                response.setStatus(HttpStatus.FORBIDDEN.value());
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                response.setCharacterEncoding("UTF-8");
+                response.getWriter().write(
+                        "{\"codigo\":\"FORBIDDEN\",\"mensaje\":\"No tienes permiso para esta acción\",\"detalles\":[]}");
             }))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

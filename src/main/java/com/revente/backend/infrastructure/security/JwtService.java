@@ -43,8 +43,8 @@ public class JwtService {
 
     public String generateToken(UserEntity user) {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("phone", user.getPhone());
-        claims.put("role", "USER"); // Default role
+        claims.put("email", user.getEmail());
+        claims.put("role", user.getRole().name());
         return createToken(claims, user.getId().toString()); // Use ID as subject
     }
 
@@ -61,6 +61,10 @@ public class JwtService {
     public boolean isTokenValid(String token, String userId) {
         final String username = extractUsername(token);
         return (username.equals(userId)) && !isTokenExpired(token);
+    }
+
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
     }
 
     public String extractUsername(String token) {

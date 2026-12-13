@@ -43,4 +43,35 @@ public class TicketController {
 
         return ResponseEntity.ok(ApiResponse.success(createdTicket, "Ticket publicado correctamente (sin archivo)"));
     }
+
+    @org.springframework.web.bind.annotation.GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<TicketResponse>> getTicket(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        return ResponseEntity.ok(ApiResponse.success(TicketResponse.from(ticketService.get(id)), "Ticket"));
+    }
+
+    /** My listings (all statuses except withdrawn). */
+    @org.springframework.web.bind.annotation.GetMapping("/mine")
+    public ResponseEntity<ApiResponse<java.util.List<TicketResponse>>> myTickets() {
+        return ResponseEntity.ok(ApiResponse.success(
+                ticketService.mine(com.revente.backend.common.CurrentUser.id()).stream().map(TicketResponse::from).toList(),
+                "Mis publicaciones"));
+    }
+
+    /** Change price or quantity, or pause/resume (status PAUSED / AVAILABLE). */
+    @org.springframework.web.bind.annotation.PatchMapping("/{id}")
+    public ResponseEntity<ApiResponse<TicketResponse>> updateTicket(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
+            @org.springframework.web.bind.annotation.RequestBody @Valid com.revente.backend.application.dto.TicketUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(TicketResponse.from(
+                ticketService.update(com.revente.backend.common.CurrentUser.id(), id, request)), "Publicación actualizada"));
+    }
+
+    /** Withdraw the listing (it disappears from the catalog). */
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> withdrawTicket(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        ticketService.withdraw(com.revente.backend.common.CurrentUser.id(), id);
+        return ResponseEntity.ok(ApiResponse.success(null, "Publicación retirada"));
+    }
 }
