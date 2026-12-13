@@ -18,10 +18,14 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+    public UserEntity getById(String userId) {
+        return userRepository.findById(UUID.fromString(userId))
+                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+    }
+
     @Transactional
     public UserEntity updateProfile(String userId, UpdateProfileRequestDTO request) {
-        UserEntity user = userRepository.findById(UUID.fromString(userId))
-                .orElseThrow(() -> new EntityNotFoundException("Usuario no encontrado"));
+        UserEntity user = getById(userId);
 
         // Update Username
         if (request.getUsername() != null && !request.getUsername().isBlank()) {

@@ -58,7 +58,25 @@ class ApiFlowIntegrationTest {
 
     @Test
     void protectedEndpoints_requireToken() throws Exception {
-        mockMvc.perform(get("/api/v1/events")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/events"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void corsPreflight_allowsConfiguredFrontendOrigin() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/v1/events")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "GET")
+                        .header("Access-Control-Request-Headers", "Authorization"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/v1/events")
+                        .header("Origin", "https://evil.example")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -97,5 +115,29 @@ class ApiFlowIntegrationTest {
                         .content("{\"username\":\"demo_user\",\"bio\":\"Probando Revente\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.profileComplete").value(true));
+
+        mockMvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.phone").value(phone));
+
+        mockMvc.perform(post("/api/v1/auth/refresh").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.token").isNotEmpty());
+        mockMvc.perform(post("/api/v1/auth/refresh")).andExpect(status().isUnauthorized());
+
+        String eventId = objectMapper.readTree(mockMvc.perform(get("/api/v1/events")
+                        .header("Authorization", "Bearer " + token))
+                .andReturn().getResponse().getContentAsString()).at("/data/0/id").asText();
+        mockMvc.perform(post("/api/v1/tickets").header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"eventId\":\"" + eventId + "\",\"section\":\"A\",\"rowSeat\":\"1\","
+                                + "\"originalPrice\":100,\"listingPrice\":90,\"quantity\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.eventId").value(eventId))
+                .andExpect(jsonPath("$.data.seller.username").value("demo_user"))
+                .andExpect(jsonPath("$.data.seller.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.data.seller.dni").doesNotExist())
+                .andExpect(jsonPath("$.data.seller.phone").doesNotExist())
+                .andExpect(jsonPath("$.data.secureStoragePath").doesNotExist());
     }
 }

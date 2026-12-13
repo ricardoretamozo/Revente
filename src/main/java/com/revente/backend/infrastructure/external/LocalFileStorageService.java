@@ -39,7 +39,10 @@ public class LocalFileStorageService implements FileStorageService {
                 Files.createDirectories(destinationDir);
             }
 
-            String filename = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+            // Keep only a safe base name so a crafted filename cannot escape the upload folder
+            String original = file.getOriginalFilename() == null ? "file" : file.getOriginalFilename();
+            String safeName = original.replaceAll(".*[/\\\\]", "").replaceAll("[^A-Za-z0-9._-]", "_");
+            String filename = UUID.randomUUID().toString() + "_" + safeName;
             Path destinationFile = destinationDir.resolve(filename);
 
             Files.copy(file.getInputStream(), destinationFile, StandardCopyOption.REPLACE_EXISTING);

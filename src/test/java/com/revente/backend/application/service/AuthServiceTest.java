@@ -124,4 +124,19 @@ class AuthServiceTest {
                 () -> authService.loginWithPhone(
                         new com.revente.backend.application.dto.LoginRequestDTO("+51900000000", "123456")));
     }
+
+    @Test
+    void loginWithPhone_wrongCode_countsFailedAttempt() {
+        String phone = "+51999888777";
+        Mockito.when(otpSessionManager.getSession(phone)).thenReturn("MOCK_SESSION_" + phone);
+        Mockito.when(googleIdentityService.verifyOtp("MOCK_SESSION_" + phone, "000000"))
+                .thenThrow(new com.revente.backend.infrastructure.exception.custom.FirebaseAuthenticationException("bad"));
+
+        Assertions.assertThrows(
+                com.revente.backend.infrastructure.exception.custom.FirebaseAuthenticationException.class,
+                () -> authService.loginWithPhone(
+                        new com.revente.backend.application.dto.LoginRequestDTO(phone, "000000")));
+        Mockito.verify(otpSessionManager).registerFailedAttempt(phone);
+        Mockito.verify(otpSessionManager, Mockito.never()).removeSession(phone);
+    }
 }

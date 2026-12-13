@@ -86,6 +86,12 @@ La documentación interactiva (OpenAPI 3) está en `/swagger-ui.html` y el JSON 
 *   `POST /api/v1/auth/check-status`: Verifica si un teléfono ya está registrado.
 *   `POST /api/v1/auth/login-with-phone`: Login/Registro con OTP.
 
+*   `POST /api/v1/auth/refresh`: Renueva un token todavía válido (requiere `Authorization: Bearer`).
+
+### Usuario
+*   `GET /api/v1/users/me`: Perfil del usuario autenticado.
+*   `PATCH /api/v1/users/profile`: Actualiza username, bio e imagen.
+
 ### Eventos
 *   `GET /api/v1/events`: Lista eventos activos (conciertos, deportes, etc.).
 
@@ -99,6 +105,13 @@ La documentación interactiva (OpenAPI 3) está en `/swagger-ui.html` y el JSON 
 ## 🛠️ Pruebas con Postman
 En la carpeta `artifacts/` de este repositorio (o proporcionado por el desarrollador) encontrarás:
 *   `revente_postman_collection.json`: Colección completa lista para importar.
+
+## 🌐 Integración con el frontend
+
+*   **CORS:** define `CORS_ALLOWED_ORIGINS` con los dominios del front separados por comas (por defecto se permiten `localhost:5173`, `3000` y `4200`).
+*   **Errores:** sin token o con token vencido la API responde `401` con `{"codigo":"UNAUTHORIZED", ...}`.
+*   **OTP:** el código vence a los 5 minutos y se invalida tras 5 intentos fallidos.
+*   **Respuestas:** los endpoints devuelven DTOs; nunca se exponen datos privados del vendedor (DNI, teléfono, hash).
 
 ## 🐛 Solución de Problemas Comunes
 
