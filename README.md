@@ -24,7 +24,7 @@ En Swagger UI (`/swagger-ui.html`):
 
 Sin SMS ni contraseñas:
 
-*   **Código por correo:** 6 dígitos, vence a los 5 minutos y se anula tras 5 intentos fallidos. Se envía con [Resend](https://resend.com) (plan gratuito) si hay `RESEND_API_KEY`.
+*   **Código por correo:** 6 dígitos, vence a los 5 minutos y se anula tras 5 intentos fallidos. Se envía con [Resend](https://resend.com) (plan gratuito) si hay `RESEND_API_KEY`; sin ella, la demo usa siempre `123456`.
 *   **Login con Google:** el front obtiene el ID token con "Sign in with Google" y lo envía a `POST /api/v1/auth/google`. Requiere `GOOGLE_CLIENT_ID`.
 *   **Verificación en dos pasos (opcional):** con una app autenticadora (Google Authenticator, Authy). Si está activa, el login responde `twoFactorRequired: true` y un `challengeId`, y se completa en `POST /api/v1/auth/2fa/verify`. Incluye 8 códigos de respaldo de un solo uso.
 *   **Roles:** `USER` y `ADMIN`. Los correos de `ADMIN_EMAILS` reciben el rol de administrador al entrar.
@@ -61,7 +61,7 @@ Copia `.env.example` a `.env`:
 | --- | --- | --- |
 | `JWT_SECRET` | Sí | Base64 de 32 bytes o más (`openssl rand -base64 48`) |
 | `RESEND_API_KEY` | No | Envío real de códigos por correo |
-| `EMAIL_FROM` | No | Remitente de los correos |
+| `EMAIL_FROM` | No | Remitente de los correos (dominio verificado en Resend) |
 | `GOOGLE_CLIENT_ID` | No | Habilita el login con Google |
 | `ADMIN_EMAILS` | No | Correos con rol ADMIN (por defecto `admin@revente.com`) |
 | `CORS_ALLOWED_ORIGINS` | No | Dominios del front, separados por comas |

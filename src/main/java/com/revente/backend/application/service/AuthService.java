@@ -51,7 +51,8 @@ public class AuthService {
         this.emailSender = emailSender;
         this.googleTokenVerifier = googleTokenVerifier;
         this.totpService = totpService;
-        this.fixedCode = fixedCode;
+        // A real email provider wins over the demo's fixed code
+        this.fixedCode = emailSender.isConfigured() ? "" : fixedCode;
         this.adminEmails = adminEmails.stream().map(AuthService::normalize).toList();
     }
 

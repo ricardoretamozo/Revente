@@ -98,6 +98,15 @@ class AuthServiceTest {
     }
 
     @Test
+    void configuredEmailProvider_overridesFixedCode() {
+        when(emailSender.isConfigured()).thenReturn(true);
+        service("123456").sendEmailCode("real@mail.com");
+
+        verify(emailSender).send(org.mockito.ArgumentMatchers.eq("real@mail.com"), anyString(), anyString());
+        assertThat(codes.getSession("email:real@mail.com")).isNotEqualTo("123456");
+    }
+
+    @Test
     void adminEmail_getsAdminRole() {
         AuthService auth = service("123456");
         when(userRepository.findByEmailIgnoreCase("admin@revente.com")).thenReturn(Optional.empty());

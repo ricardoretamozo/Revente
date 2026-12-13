@@ -27,8 +27,12 @@ public class EmailSender {
         this.from = from;
     }
 
+    public boolean isConfigured() {
+        return apiKey != null && !apiKey.isBlank();
+    }
+
     public void send(String to, String subject, String text) {
-        if (apiKey == null || apiKey.isBlank()) {
+        if (!isConfigured()) {
             log.info("Email (not sent, RESEND_API_KEY missing) to={} subject={}", to, subject);
             return;
         }

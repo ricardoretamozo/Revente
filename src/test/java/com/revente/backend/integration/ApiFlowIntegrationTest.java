@@ -81,6 +81,8 @@ class ApiFlowIntegrationTest {
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
         mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Revente API"));
+        mockMvc.perform(post("/api/v1/auth/send-otp")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("NOT_FOUND"));
         mockMvc.perform(get("/")).andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/swagger-ui.html"));
     }
