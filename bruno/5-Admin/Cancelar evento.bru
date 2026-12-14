@@ -1,0 +1,17 @@
+meta {
+  name: Cancelar evento
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/events/{{eventId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "status": "CANCELLED"
+  }
+}

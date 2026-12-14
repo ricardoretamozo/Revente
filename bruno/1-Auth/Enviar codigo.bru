@@ -1,0 +1,17 @@
+meta {
+  name: Enviar código
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/email/send-code
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}"
+  }
+}

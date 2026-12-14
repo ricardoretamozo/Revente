@@ -1,0 +1,11 @@
+meta {
+  name: Detalle de ticket
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/tickets/{{ticketId}}
+  body: none
+  auth: inherit
+}

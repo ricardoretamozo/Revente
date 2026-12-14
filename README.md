@@ -53,6 +53,10 @@ Documentación interactiva en `/swagger-ui.html` y contrato OpenAPI en `/v3/api-
 
 Respuestas: `{ "success", "message", "data" }`. Errores: `{ "codigo", "mensaje", "detalles" }` con `401` sin token, `403` sin permiso y `400` en datos inválidos. Las listas paginadas devuelven `{ content, page, size, totalElements, totalPages }`.
 
+## 🧰 Probar con Bruno
+
+La carpeta `bruno/` es una colección de [Bruno](https://www.usebruno.com) con todos los endpoints. En Bruno: **Open Collection** → elige `bruno/`, selecciona el entorno **Local** o **Demo**, y ejecuta *Auth / Enviar código* y *Auth / Login con código*. El login guarda el token y el resto de peticiones lo usan solas.
+
 ## ⚙️ Variables de entorno
 
 Copia `.env.example` a `.env`:

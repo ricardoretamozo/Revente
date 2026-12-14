@@ -1,0 +1,17 @@
+meta {
+  name: 2FA: desactivar
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/users/me/2fa/disable
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code": "000000"
+  }
+}

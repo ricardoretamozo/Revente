@@ -1,0 +1,23 @@
+meta {
+  name: Verificar 2FA (si el login lo pide)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/verify
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "challengeId": "{{challengeId}}",
+    "code": "000000"
+  }
+}
+
+script:post-response {
+  const data = res.body.data || {};
+  if (data.token) bru.setVar("token", data.token);
+}

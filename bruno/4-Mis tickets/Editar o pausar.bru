@@ -1,0 +1,18 @@
+meta {
+  name: Editar precio o pausar
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/tickets/{{ticketId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "listingPrice": 250,
+    "status": "PAUSED"
+  }
+}

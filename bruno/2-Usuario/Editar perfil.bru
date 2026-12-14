@@ -1,0 +1,18 @@
+meta {
+  name: Editar perfil
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/users/profile
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "username": "miusuario",
+    "bio": "Vendo entradas que ya no voy a usar"
+  }
+}

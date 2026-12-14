@@ -1,0 +1,11 @@
+meta {
+  name: 2FA: generar QR
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/users/me/2fa/setup
+  body: none
+  auth: inherit
+}

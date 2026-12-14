@@ -1,0 +1,11 @@
+meta {
+  name: Retirar publicación
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/tickets/{{ticketId}}
+  body: none
+  auth: inherit
+}
