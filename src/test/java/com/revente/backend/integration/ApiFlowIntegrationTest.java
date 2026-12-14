@@ -226,6 +226,100 @@ class ApiFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.length()").value(0));
     }
 
+    // ---- Phase 3: offers, purchase and held payment ----
+
+    private String listTicket(String sellerToken, String username, int price) throws Exception {
+        mockMvc.perform(json(patch("/api/v1/users/profile").header("Authorization", bearer(sellerToken)),
+                "{\"username\":\"" + username + "\"}"));
+        return call(json(post("/api/v1/tickets").header("Authorization", bearer(sellerToken)),
+                "{\"eventId\":\"" + COLDPLAY + "\",\"section\":\"Campo\",\"rowSeat\":\"General\","
+                        + "\"originalPrice\":300,\"listingPrice\":" + price + ",\"quantity\":1}"))
+                .at("/data/id").asText();
+    }
+
+    @Test
+    void buyNow_pay_confirm_releasesToSeller() throws Exception {
+        String seller = tokenFor("vende3@mail.com");
+        String buyer = tokenFor("compra3@mail.com");
+        String ticketId = listTicket(seller, "vende3", 200);
+
+        JsonNode order = call(post("/api/v1/orders/buy/" + ticketId).header("Authorization", bearer(buyer)));
+        String orderId = order.at("/data/id").asText();
+        org.assertj.core.api.Assertions.assertThat(order.at("/data/status").asText()).isEqualTo("PENDING_PAYMENT");
+        org.assertj.core.api.Assertions.assertThat(order.at("/data/platformFee").decimalValue()).isEqualByComparingTo("20");
+
+        // Reserved: nobody else can buy it
+        mockMvc.perform(post("/api/v1/orders/buy/" + ticketId).header("Authorization", bearer(tokenFor("otro3@mail.com"))))
+                .andExpect(status().isBadRequest());
+        // Seller cannot pay the buyer's order
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/pay").header("Authorization", bearer(seller)))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/pay").header("Authorization", bearer(buyer)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"))
+                .andExpect(jsonPath("$.data.ticket.status").value("SOLD"));
+        mockMvc.perform(get("/api/v1/events/" + COLDPLAY + "/market"))
+                .andExpect(jsonPath("$.data.lastSale").isNumber());
+
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/confirm").header("Authorization", bearer(buyer)))
+                .andExpect(jsonPath("$.data.status").value("RELEASED"));
+        mockMvc.perform(get("/api/v1/orders/sales").header("Authorization", bearer(seller)))
+                .andExpect(jsonPath("$.data[0].id").value(orderId))
+                .andExpect(jsonPath("$.data[0].sellerPayout").value(180.0));
+        mockMvc.perform(get("/api/v1/orders/purchases").header("Authorization", bearer(buyer)))
+                .andExpect(jsonPath("$.data[0].status").value("RELEASED"));
+    }
+
+    @Test
+    void lowOffer_waits_thenPriceDropClosesTheSale() throws Exception {
+        String seller = tokenFor("vende4@mail.com");
+        String buyer = tokenFor("compra4@mail.com");
+        String ticketId = listTicket(seller, "vende4", 300);
+
+        JsonNode offer = call(json(post("/api/v1/tickets/" + ticketId + "/offers").header("Authorization", bearer(buyer)),
+                "{\"amount\":260}"));
+        org.assertj.core.api.Assertions.assertThat(offer.at("/data/status").asText()).isEqualTo("PENDING");
+        org.assertj.core.api.Assertions.assertThat(offer.at("/data/order").isMissingNode()
+                || offer.at("/data/order").isNull()).isTrue();
+
+        mockMvc.perform(get("/api/v1/tickets/" + ticketId + "/offers").header("Authorization", bearer(buyer)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/tickets/" + ticketId + "/offers").header("Authorization", bearer(seller)))
+                .andExpect(jsonPath("$.data[0].amountOffered").value(260.0));
+
+        mockMvc.perform(json(patch("/api/v1/tickets/" + ticketId).header("Authorization", bearer(seller)),
+                        "{\"listingPrice\":260}"))
+                .andExpect(jsonPath("$.data.status").value("PENDING_PAYMENT"));
+        mockMvc.perform(get("/api/v1/offers/mine").header("Authorization", bearer(buyer)))
+                .andExpect(jsonPath("$.data[0].status").value("ACCEPTED"));
+        mockMvc.perform(get("/api/v1/orders/purchases").header("Authorization", bearer(buyer)))
+                .andExpect(jsonPath("$.data[0].totalAmount").value(260.0))
+                .andExpect(jsonPath("$.data[0].status").value("PENDING_PAYMENT"));
+    }
+
+    @Test
+    void offerAtAsk_closesSale_thenDisputeAndAdminRefund() throws Exception {
+        String seller = tokenFor("vende5@mail.com");
+        String buyer = tokenFor("compra5@mail.com");
+        String ticketId = listTicket(seller, "vende5", 150);
+
+        JsonNode offer = call(json(post("/api/v1/tickets/" + ticketId + "/offers").header("Authorization", bearer(buyer)),
+                "{\"amount\":170}"));
+        String orderId = offer.at("/data/order/id").asText();
+        org.assertj.core.api.Assertions.assertThat(offer.at("/data/order/totalAmount").decimalValue())
+                .isEqualByComparingTo("150");
+
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/pay").header("Authorization", bearer(buyer)));
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/dispute").header("Authorization", bearer(buyer)))
+                .andExpect(jsonPath("$.data.status").value("DISPUTED"));
+
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/refund").header("Authorization", bearer(buyer)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/orders/" + orderId + "/refund")
+                        .header("Authorization", bearer(tokenFor("admin@revente.com"))))
+                .andExpect(jsonPath("$.data.status").value("REFUNDED"));
+    }
+
     private static String code(String secret) throws Exception {
         return new DefaultCodeGenerator().generate(secret, new SystemTimeProvider().getTime() / 30);
     }

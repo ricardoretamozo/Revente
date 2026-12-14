@@ -1,0 +1,11 @@
+meta {
+  name: Admin: reembolsar
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/orders/{{orderId}}/refund
+  body: none
+  auth: inherit
+}

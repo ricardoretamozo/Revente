@@ -1,0 +1,11 @@
+meta {
+  name: Aceptar oferta (vendedor)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/offers/{{offerId}}/accept
+  body: none
+  auth: inherit
+}

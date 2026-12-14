@@ -15,5 +15,8 @@ public interface TicketRepository extends JpaRepository<TicketEntity, UUID> {
 
     Page<TicketEntity> findByEvent_IdAndStatus(UUID eventId, TicketEntity.TicketStatus status, Pageable pageable);
 
+    java.util.Optional<TicketEntity> findFirstByEvent_IdAndStatusOrderByListingPriceAsc(UUID eventId,
+            TicketEntity.TicketStatus status);
+
     List<TicketEntity> findBySeller_IdAndStatusNotOrderByCreatedAtDesc(UUID sellerId, TicketEntity.TicketStatus status);
 }

@@ -34,12 +34,13 @@ public class OfferEntity extends BaseEntity {
     private BigDecimal amountOffered;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private OfferStatus status;
 
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
 
     public enum OfferStatus {
-        PENDING, ACCEPTED, REJECTED, EXPIRED
+        PENDING, ACCEPTED, REJECTED, EXPIRED, CANCELLED
     }
 }

@@ -1,0 +1,11 @@
+meta {
+  name: Reclamar (congela el pago)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/orders/{{orderId}}/dispute
+  body: none
+  auth: inherit
+}

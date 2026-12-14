@@ -33,6 +33,7 @@ public class EventController {
 
     private final EventService eventService;
     private final TicketService ticketService;
+    private final com.revente.backend.application.service.OfferService offerService;
 
     /** Active events by date, optionally filtered by category and title text. */
     @GetMapping
@@ -59,6 +60,14 @@ public class EventController {
         PageRequest pageable = PageRequest.of(page, Math.min(size, 100), Sort.by("listingPrice"));
         return ResponseEntity.ok(ApiResponse.success(
                 PageResponse.of(ticketService.available(id, pageable), TicketResponse::from), "Tickets disponibles"));
+    }
+
+    /** Price reference: cheapest listing, best pending offer and last sale. */
+    @GetMapping("/{id}/market")
+    public ResponseEntity<ApiResponse<com.revente.backend.application.service.OfferService.Market>> market(
+            @PathVariable UUID id) {
+        eventService.get(id);
+        return ResponseEntity.ok(ApiResponse.success(offerService.market(id), "Precios del evento"));
     }
 
     /** Admin only. */

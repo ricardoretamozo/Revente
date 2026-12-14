@@ -1,0 +1,11 @@
+meta {
+  name: Ofertas recibidas (vendedor)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/tickets/{{ticketId}}/offers
+  body: none
+  auth: inherit
+}

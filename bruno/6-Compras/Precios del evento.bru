@@ -1,0 +1,11 @@
+meta {
+  name: Precios del evento
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/events/{{eventId}}/market
+  body: none
+  auth: inherit
+}
