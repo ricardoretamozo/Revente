@@ -1,0 +1,11 @@
+meta {
+  name: Pagar (simulado)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/orders/{{orderId}}/pay
+  body: none
+  auth: inherit
+}

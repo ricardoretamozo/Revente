@@ -29,6 +29,17 @@ Sin SMS ni contraseñas:
 *   **Verificación en dos pasos (opcional):** con una app autenticadora (Google Authenticator, Authy). Si está activa, el login responde `twoFactorRequired: true` y un `challengeId`, y se completa en `POST /api/v1/auth/2fa/verify`. Incluye 8 códigos de respaldo de un solo uso.
 *   **Roles:** `USER` y `ADMIN`. Los correos de `ADMIN_EMAILS` reciben el rol de administrador al entrar.
 
+## 🛒 Compra y custodia
+
+Funciona como una bolsa de entradas: el vendedor pone su precio y el comprador puede comprar ya u ofertar. Si una oferta llega al precio (o el vendedor baja el precio hasta la mejor oferta), la venta se cierra sola.
+
+1. La entrada queda **reservada 15 minutos** para el comprador.
+2. Al pagar, el dinero queda **en custodia** del proveedor de pagos y el comprador descarga su entrada.
+3. El dinero pasa al vendedor **48 horas después del evento**, o antes si el comprador confirma que funcionó. Si reclama, queda congelado hasta que un admin decida.
+4. Revente se queda con una comisión del 10% (`app.marketplace.fee-percent`).
+
+Los pagos están **simulados** (`FakePaymentGateway`, siempre aprobados). Para cobrar de verdad se implementa la interfaz `PaymentGateway` con Mercado Pago.
+
 ## 📚 Endpoints
 
 Documentación interactiva en `/swagger-ui.html` y contrato OpenAPI en `/v3/api-docs`.
@@ -50,6 +61,17 @@ Documentación interactiva en `/swagger-ui.html` y contrato OpenAPI en `/v3/api-
 | POST | `/api/v1/tickets` | Usuario | Publica una entrada (JSON, o multipart con archivo) |
 | GET | `/api/v1/tickets/mine` | Usuario | Mis publicaciones |
 | GET · PATCH · DELETE | `/api/v1/tickets/{id}` | Usuario | Ver, editar precio, pausar o retirar (solo el vendedor) |
+
+| POST | `/api/v1/tickets/{id}/offers` | Usuario | Ofertar; si llega al precio, la venta se cierra sola |
+| GET | `/api/v1/tickets/{id}/offers` · `/api/v1/offers/mine` | Usuario | Ofertas recibidas (vendedor) y mis ofertas |
+| POST | `/api/v1/offers/{id}/accept` · `reject` · `cancel` | Usuario | Responder o retirar una oferta |
+| GET | `/api/v1/events/{id}/market` | Público | Precio más bajo, mejor oferta y última venta |
+| POST | `/api/v1/orders/buy/{ticketId}` | Usuario | Comprar ya: reserva la entrada 15 minutos |
+| POST | `/api/v1/orders/{id}/pay` | Usuario | Pagar (simulado); el dinero queda en custodia |
+| GET | `/api/v1/orders/{id}/ticket-file` | Usuario | Descargar la entrada, solo después de pagar |
+| POST | `/api/v1/orders/{id}/confirm` · `dispute` | Usuario | Liberar el pago al vendedor o reclamar |
+| GET | `/api/v1/orders/purchases` · `/api/v1/orders/sales` | Usuario | Historial de compras y ventas |
+| POST | `/api/v1/orders/{id}/release` · `refund` | Admin | Resolver un reclamo |
 
 Respuestas: `{ "success", "message", "data" }`. Errores: `{ "codigo", "mensaje", "detalles" }` con `401` sin token, `403` sin permiso y `400` en datos inválidos. Las listas paginadas devuelven `{ content, page, size, totalElements, totalPages }`.
 

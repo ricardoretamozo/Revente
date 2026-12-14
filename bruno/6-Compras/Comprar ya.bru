@@ -1,0 +1,16 @@
+meta {
+  name: Comprar ya (reserva 15 min)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/orders/buy/{{ticketId}}
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  const data = res.body.data || {};
+  if (data.id) bru.setVar("orderId", data.id);
+}

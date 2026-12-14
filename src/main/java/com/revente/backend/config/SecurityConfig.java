@@ -46,6 +46,8 @@ public class SecurityConfig {
                 // Browsing the catalog does not need an account
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/events/**").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/events/**").hasRole("ADMIN")
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/orders/*/release",
+                        "/api/v1/orders/*/refund").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.PATCH, "/api/v1/events/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )

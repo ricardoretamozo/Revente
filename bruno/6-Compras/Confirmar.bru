@@ -1,0 +1,11 @@
+meta {
+  name: Confirmar que funcionó (libera el pago)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/orders/{{orderId}}/confirm
+  body: none
+  auth: inherit
+}

@@ -38,6 +38,15 @@ app:
   google:
     # OAuth client ID of the frontend; required for "Sign in with Google"
     client-id: ${GOOGLE_CLIENT_ID:}
+  marketplace:
+    # Revente's commission on each sale
+    fee-percent: 10
+    # A reserved ticket waits this long for payment
+    reservation-minutes: 15
+    # Pending offers expire after this (or at the event, if sooner)
+    offer-hours: 48
+    # Held money goes to the seller this long after the event, unless disputed
+    release-hours-after-event: 48
   # Emails that get the ADMIN role when they log in (comma-separated)
   admin-emails: ${ADMIN_EMAILS:admin@revente.com}
 

@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final com.revente.backend.application.service.OfferService offerService;
 
     @PostMapping(consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<TicketResponse>> createListing(
@@ -63,8 +64,12 @@ public class TicketController {
     public ResponseEntity<ApiResponse<TicketResponse>> updateTicket(
             @org.springframework.web.bind.annotation.PathVariable java.util.UUID id,
             @org.springframework.web.bind.annotation.RequestBody @Valid com.revente.backend.application.dto.TicketUpdateRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(TicketResponse.from(
-                ticketService.update(com.revente.backend.common.CurrentUser.id(), id, request)), "Publicación actualizada"));
+        var ticket = ticketService.update(com.revente.backend.common.CurrentUser.id(), id, request);
+        // A lower price may now meet the best offer: then the sale closes by itself
+        var order = offerService.matchBestOffer(ticket);
+        return ResponseEntity.ok(ApiResponse.success(TicketResponse.from(ticket),
+                order != null ? "Publicación actualizada; una oferta coincidió y la entrada quedó reservada"
+                        : "Publicación actualizada"));
     }
 
     /** Withdraw the listing (it disappears from the catalog). */

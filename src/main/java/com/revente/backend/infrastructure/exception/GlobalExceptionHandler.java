@@ -86,6 +86,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(apiError);
     }
 
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleConcurrentUpdate(
+            org.springframework.orm.ObjectOptimisticLockingFailureException ex) {
+        ApiError apiError = new ApiError("CONFLICT", "Otra persona acaba de reservar esta entrada", List.of(),
+                LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(apiError);
+    }
+
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ApiError> handleEntityNotFound(EntityNotFoundException ex) {
         ApiError apiError = new ApiError(

@@ -1,0 +1,11 @@
+meta {
+  name: Descargar entrada
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/orders/{{orderId}}/ticket-file
+  body: none
+  auth: inherit
+}
