@@ -1,0 +1,14 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  1. Elige el entorno Local o Demo (arriba a la derecha).
+  2. Ejecuta "Auth / Enviar código" y luego "Auth / Login con código" (código 123456).
+     El login guarda el token y todas las demás peticiones lo usan solas.
+  3. Cambia la variable "email" del entorno a admin@revente.com para probar las de Admin.
+}

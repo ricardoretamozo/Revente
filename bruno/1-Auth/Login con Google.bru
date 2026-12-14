@@ -1,0 +1,22 @@
+meta {
+  name: Login con Google
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/google
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idToken": "pega-aqui-el-id-token-de-google"
+  }
+}
+
+script:post-response {
+  const data = res.body.data || {};
+  if (data.token) bru.setVar("token", data.token);
+}
